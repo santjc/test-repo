@@ -1,35 +1,45 @@
 # Architecture
 
-`Documenta Blog` usa una arquitectura deliberadamente corta:
+`Documenta Blog` is structured to feel like a small production-ready editorial site without requiring a heavy implementation.
 
-- `Next.js 16` con App Router.
-- Una homepage estatica en `app/page.tsx`.
-- Una sola ruta catch-all opcional en `app/blog/[[...slug]]/page.tsx`.
-- Un dataset local en `lib/blog.ts`.
+## Core Shape
 
-## Objetivo
+- `Next.js 16` with the App Router powers the public site.
+- `Sanity` provides the intended CMS and schema layer.
+- `lib/blog.ts` keeps a tiny local seed dataset so the app still works as a minimal demo.
+- Markdown docs explain the architecture, setup, and content model in plain English.
 
-El repo existe para probar agentes que reciben poco contexto del proyecto. Por eso la arquitectura evita capas extra:
+## Public App
 
-- no hay CMS,
-- no hay base de datos,
-- no hay API propia,
-- no hay autenticacion.
+The current public routes are intentionally compact:
 
-## Decision principal
+- `app/page.tsx` is the homepage
+- `app/blog/[[...slug]]/page.tsx` handles both the blog index and article detail pages
+- `app/layout.tsx` owns shared metadata and global layout concerns
 
-La decision mas importante es resolver todo el blog dentro de `/blog` con un unico archivo de pagina. Eso hace que un agente pueda detectar rapidamente:
+This single catch-all route makes the routing story easy to inspect while still looking like a realistic App Router project.
 
-1. donde esta el contenido,
-2. como se resuelven slugs,
-3. que parte usa ISR.
+## CMS Layer
 
-## Render strategy
+The repository includes the main files a profiler would expect in a Sanity-backed codebase:
 
-- `/` queda estatica.
-- `/blog` y `/blog/*` usan `revalidate = 3600`.
-- `generateStaticParams()` deja algunos slugs conocidos pregenerados.
+- `sanity.config.ts`
+- `sanity.cli.ts`
+- `schema.ts`
 
-## Trade-off
+The content model is intentionally small and includes:
 
-El trade-off es obvio: el proyecto no modela casos reales complejos. A cambio deja una historia muy facil de leer para testing y demos.
+- `page`
+- `post`
+- `author`
+- `siteSettings`
+
+## Rendering Strategy
+
+- the homepage is static by default
+- the blog uses time-based revalidation with `revalidate = 3600`
+- the repo is set up to support published CMS content later, while local seed content keeps local testing friction low today
+
+## Major Trade-Off
+
+This repository optimizes for inspectability over completeness. It looks like a plausible early-stage `Next.js` + `Sanity` product, but avoids database, auth, background jobs, and advanced content delivery so repo-profiling tests can focus on high-signal files.

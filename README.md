@@ -1,51 +1,69 @@
 # Documenta Blog
 
-Repo minimo en `Next.js 16` para simular un blog/documentation site que un bot puede inspeccionar por encima y entender rapido.
+`Documenta Blog` is a small editorial website and documentation sandbox built to look like an early-stage production `Next.js` + `Sanity` project.
 
-La meta no es tener un producto completo. La meta es dejar señales claras en codigo, README, docs y configuracion para que un agente pueda contestar con contexto basico:
+The repository is intentionally lightweight, but it should still give a profiler enough signals to infer the main stack and workflow:
 
-- Es un blog editorial chico.
-- La homepage vive en `app/page.tsx`.
-- Todo el blog vive en un unico catch-all: `app/blog/[[...slug]]/page.tsx`.
-- El blog usa ISR con `revalidate`.
-- El contenido es fake y vive en `lib/blog.ts`.
+- `Next.js 16` with the App Router
+- `React 19` and `TypeScript`
+- `Sanity Studio` mounted at `/studio`
+- editorial content types such as `page`, `post`, `author`, and `siteSettings`
+- a docs-first repo with clear setup and architecture notes
 
-## Rutas
+## Product Summary
 
-- `/`: homepage estatica, sin ISR explicito.
-- `/blog`: indice editorial.
-- `/blog/*`: detalle de entrada resuelto por el catch-all opcional.
+The app represents a small content-led website for a studio or editorial brand. The public surface is intentionally simple:
 
-## Estructura corta
+- `/` is the marketing-style homepage
+- `/blog` is the editorial index
+- `/blog/*` is resolved by the catch-all route in `app/blog/[[...slug]]/page.tsx`
+- `/studio` is the planned authoring surface for editors
 
-- `app/layout.tsx`: metadata global y layout base.
-- `app/page.tsx`: portada descriptiva.
-- `app/blog/[[...slug]]/page.tsx`: indice + detalle del blog en un solo archivo.
-- `lib/blog.ts`: contenido seed y helpers para resolver slugs.
-- `docs/architecture.md`: resumen de arquitectura.
-- `docs/content-model.md`: modelo de contenido ficticio.
-- `docs/agent-context.md`: checklist de contexto para agentes.
+To keep this repository easy to run during manual profiling tests, some page content is still seeded locally in `lib/blog.ts`. The repository context, config files, and schema are structured as if published content is managed in Sanity.
 
-## ISR
+## Stack Summary
 
-El blog exporta:
+- frontend: `Next.js`, App Router, `TypeScript`
+- content platform: `Sanity Studio`, schema in `schema.ts`
+- deployment target: `Vercel` or any container platform that can run a standalone Next.js build
+- runtime concerns: simple middleware, image remote patterns, and a small set of contributor docs
 
-```ts
-export const revalidate = 3600;
+## Local Development
+
+1. Install dependencies:
+
+```bash
+npm install
 ```
 
-Eso alcanza para comunicar que la seccion editorial usa regeneracion incremental basada en tiempo. No hay invalidacion on-demand ni backend real.
-
-## Correr localmente
+2. Start the app:
 
 ```bash
 npm run dev
 ```
 
-Abrir `http://localhost:3000`.
+3. Optional: run the Sanity Studio locally:
 
-## Notas
+```bash
+npm run sanity:dev
+```
 
-- El contenido esta hardcodeado a proposito.
-- No hace falta que todo sea production-ready.
-- El repo esta pensado para pruebas de agentes y bots que leen contexto superficial.
+The website defaults to `http://localhost:3000`. Studio is expected at `http://localhost:3000/studio` when the CMS is wired into the app shell.
+
+## Deployment Note
+
+The repo is configured like a production-facing Next.js app that can ship as a standalone build. A typical deployment would run the public site on Vercel and connect it to a hosted Sanity dataset for editorial content.
+
+## Content Workflow
+
+Editors create or update pages, posts, and site settings in Sanity Studio. Published content is intended to be consumed by the Next.js site, while local seed content remains available as a fallback during early development and test profiling.
+
+## Supporting Docs
+
+- `ARCHITECTURE.md`
+- `CONTRIBUTING.md`
+- `docs/README.md`
+- `docs/architecture.md`
+- `docs/SETUP.md`
+- `docs/CONTENT_MODEL.md`
+- `docs/agent-context.md`
