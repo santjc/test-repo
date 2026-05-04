@@ -4,10 +4,15 @@ import { notFound } from "next/navigation";
 import { getAllEntries, getEntryBySlug, getEntryHref } from "@/lib/blog";
 
 export const revalidate = 3600;
+const entryKinds = ["post", "note", "doc"] as const;
+type EntryKind = (typeof entryKinds)[number];
 
 type BlogPageProps = {
   params: Promise<{
     slug?: string[];
+  }>;
+  searchParams: Promise<{
+    kind?: string;
   }>;
 };
 
@@ -44,9 +49,16 @@ export async function generateMetadata({
   };
 }
 
-export default async function BlogPage({ params }: BlogPageProps) {
+export default async function BlogPage({ params, searchParams }: BlogPageProps) {
   const { slug } = await params;
+  const { kind } = await searchParams;
   const entries = getAllEntries();
+  const selectedKind = entryKinds.includes(kind as EntryKind)
+    ? (kind as EntryKind)
+    : undefined;
+  const visibleEntries = selectedKind
+    ? entries.filter((entry) => entry.kind === selectedKind)
+    : entries;
 
   if (!slug?.length) {
     return (
@@ -68,7 +80,16 @@ export default async function BlogPage({ params }: BlogPageProps) {
         </header>
 
         <section className="post-list">
-          {entries.map((entry) => (
+          <div className="meta-row">
+            <span>Filter:</span>
+            <Link href="/blog">all</Link>
+            {entryKinds.map((kindOption) => (
+              <Link key={kindOption} href={`/blog?kind=${kindOption}`}>
+                {kindOption}
+              </Link>
+            ))}
+          </div>
+          {visibleEntries.map((entry) => (
             <article className="post-card" key={entry.slug.join("/")}>
               <p className="eyebrow">{entry.kind}</p>
               <h2>
