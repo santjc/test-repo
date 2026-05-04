@@ -71,10 +71,19 @@ export function getAllEntries() {
   return [...blogEntries];
 }
 
+function normalizeSlugSegments(slug: string[]) {
+  return slug
+    .map((segment) => segment.trim().replace(/^\/+|\/+$/g, "").toLowerCase())
+    .filter(Boolean)
+    .join("/");
+}
+
 export function getEntryBySlug(slug: string[]) {
-  return blogEntries.find((entry) => entry.slug.join("/") === slug.join("/"));
+  const target = normalizeSlugSegments(slug);
+  return blogEntries.find((entry) => normalizeSlugSegments(entry.slug) === target);
 }
 
 export function getEntryHref(slug: string[]) {
-  return `/blog/${slug.join("/")}`;
+  const normalized = normalizeSlugSegments(slug);
+  return normalized ? `/blog/${normalized}` : "/blog";
 }
