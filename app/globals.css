@@ -58,10 +58,16 @@ code {
   padding: 4rem 0 5rem;
 }
 
-.hero,
 .panel,
 .article {
   background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+}
+
+.hero {
+  background: linear-gradient(135deg, #f97316 0%, #000000 100%);
   border: 1px solid var(--border);
   border-radius: 24px;
   box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
