@@ -1,0 +1,27 @@
+meta {
+  name: Health Check
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/health
+}
+
+tests {
+  test("status 200", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("ok is true", function() {
+    expect(res.body.ok).to.equal(true);
+  });
+
+  test("service name is present", function() {
+    expect(res.body.service).to.be.a("string");
+  });
+
+  test("timestamp is present", function() {
+    expect(res.body.timestamp).to.be.a("string");
+  });
+}
