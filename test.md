@@ -1,0 +1,1 @@
+Claude Code is an interactive CLI tool powered by claude-haiku-4-5 that assists with software engineering tasks and helps developers work more efficiently with their codebases.
