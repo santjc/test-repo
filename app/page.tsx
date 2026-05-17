@@ -28,9 +28,9 @@ const docs = [
 export default function Home() {
   return (
     <main className="page-shell">
-      <section className="hero">
-        <p className="eyebrow">Test Repo</p>
-        <h1>Documenta Blog</h1>
+       <section className="hero">
+         <p className="eyebrow">Test Repo</p>
+         <h1>basement.test</h1>
         <p className="lede">
           Boilerplate minimo en Next.js para simular un blog orientado a
           documentacion. La homepage es estatica y el blog vive en un unico
